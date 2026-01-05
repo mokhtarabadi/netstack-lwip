@@ -1,7 +1,7 @@
-A netstack for the special purpose of turning packets from/to a TUN interface into TCP streams and UDP packets. It uses lwIP as the backend netstack.
+A netstack for the special purpose of turning packets from/to a TUN interface into TCP streams, UDP packets, and ICMP packets. It uses lwIP as the backend netstack.
 
 ```rust
-let (stack, mut tcp_listener, udp_socket) = netstack::NetStack::new();
+let (stack, mut tcp_listener, udp_socket, icmp_socket) = netstack::NetStack::new();
 let (mut stack_sink, mut stack_stream) = stack.split();
 let (mut tun_sink, mut tun_stream) = tun.split(); // tun is assumed implementing `Stream` and `Sink`
 
@@ -38,5 +38,11 @@ tokio::spawn(async move {
 // manager would maintain UDP sessions and send them to the dispatcher.
 tokio::spawn(async move {
     handle_inbound_datagram(udp_socket).await;
+});
+
+// Receive and send ICMP packets. This can be used for ping and other
+// ICMP-based diagnostics.
+tokio::spawn(async move {
+    handle_inbound_icmp(icmp_socket).await;
 });
 ```

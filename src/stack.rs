@@ -10,6 +10,7 @@ use super::lwip::*;
 use super::output::{output_ip4, output_ip6, OUTPUT_CB_PTR};
 use super::tcp_listener::TcpListener;
 use super::udp::UdpSocket;
+use super::icmp::IcmpSocket;
 use super::LWIP_MUTEX;
 use crate::Error;
 
@@ -24,22 +25,25 @@ pub struct NetStack {
 }
 
 impl NetStack {
-    pub fn new() -> Result<(Pin<Box<Self>>, Pin<Box<TcpListener>>, Pin<Box<UdpSocket>>), Error> {
+    pub fn new() -> Result<(Pin<Box<Self>>, Pin<Box<TcpListener>>, Pin<Box<UdpSocket>>, Pin<Box<IcmpSocket>>), Error> {
         Ok((
             NetStack::_new(512),
             TcpListener::new()?,
             UdpSocket::new(64)?,
+            IcmpSocket::new(64)?,
         ))
     }
 
     pub fn with_buffer_size(
         stack_buffer_size: usize,
         udp_buffer_size: usize,
-    ) -> Result<(Pin<Box<Self>>, Pin<Box<TcpListener>>, Pin<Box<UdpSocket>>), Error> {
+        icmp_buffer_size: usize,
+    ) -> Result<(Pin<Box<Self>>, Pin<Box<TcpListener>>, Pin<Box<UdpSocket>>, Pin<Box<IcmpSocket>>), Error> {
         Ok((
             NetStack::_new(stack_buffer_size),
             TcpListener::new()?,
             UdpSocket::new(udp_buffer_size)?,
+            IcmpSocket::new(icmp_buffer_size)?,
         ))
     }
 

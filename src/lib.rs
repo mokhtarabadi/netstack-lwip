@@ -6,6 +6,7 @@ mod tcp_listener;
 mod tcp_stream;
 mod tcp_stream_context;
 mod udp;
+mod icmp;
 mod util;
 
 pub(crate) static LWIP_MUTEX: mutex::AtomicMutex = mutex::AtomicMutex::new();
@@ -15,6 +16,7 @@ pub use stack::NetStack;
 pub use tcp_listener::TcpListener;
 pub use tcp_stream::TcpStream;
 pub use udp::UdpSocket;
+pub use icmp::IcmpSocket;
 
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
