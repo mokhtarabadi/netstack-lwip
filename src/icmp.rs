@@ -16,7 +16,6 @@ const IPPROTO_ICMPV6: u8 = 58;
 
 extern "C" {
     pub fn raw_new(proto: u8_t) -> *mut raw_pcb;
-    pub fn raw_new_ip_type(type_: u8_t, proto: u8_t) -> *mut raw_pcb;
     pub fn raw_remove(pcb: *mut raw_pcb);
     pub fn raw_bind(pcb: *mut raw_pcb, ipaddr: *const ip_addr_t) -> err_t;
     pub fn raw_recv(
@@ -61,7 +60,7 @@ pub unsafe extern "C" fn icmp_recv_cb(
     buf.set_len(tot_len as usize);
     pbuf_free(p);
     
-    if let Err(_) = socket.tx.try_send((buf, src_addr.ip())) {
+    if socket.tx.try_send((buf, src_addr.ip())).is_err() {
         // Buffer full
     }
     if let Some(waker) = socket.waker.as_ref() {
@@ -79,8 +78,7 @@ fn send_icmp(dst_addr: IpAddr, pcb: usize, data: &[u8]) -> io::Result<()> {
         let err = raw_sendto(pcb as *mut raw_pcb, pbuf, &dst_ip as *const _);
         pbuf_free(pbuf);
         if err != err_enum_t_ERR_OK as err_t {
-            return Err(io::Error::new(
-                io::ErrorKind::Other,
+            return Err(io::Error::other(
                 format!("raw_sendto error: {}", err),
             ));
         }
@@ -122,7 +120,7 @@ impl IcmpSocket {
                 waker: None,
                 tx,
                 rx,
-                _pin: PhantomPinned::default(),
+                _pin: PhantomPinned,
             });
             
             let err = raw_bind(pcb_v4, &ip_addr_any_type);
@@ -160,8 +158,7 @@ impl IcmpSocket {
     pub async fn recv_from(&mut self) -> io::Result<IcmpPkt> {
         match self.rx.recv().await {
             Some(pkt) => Ok(pkt),
-            None => Err(io::Error::new(
-                io::ErrorKind::Other,
+            None => Err(io::Error::other(
                 "recv_from icmp socket failed: tx closed",
             )),
         }
@@ -219,8 +216,7 @@ impl RecvHalf {
     pub async fn recv_from(&mut self) -> io::Result<IcmpPkt> {
         match self.socket.next().await {
             Some(pkt) => Ok(pkt),
-            None => Err(io::Error::new(
-                io::ErrorKind::Other,
+            None => Err(io::Error::other(
                 "recv_from icmp socket failed: tx closed",
             )),
         }
