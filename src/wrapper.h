@@ -3,4 +3,7 @@
 #include "lwip/include/lwip/netif.h"
 #include "lwip/include/lwip/tcp.h"
 #include "lwip/include/lwip/udp.h"
+#include "lwip/include/lwip/raw.h"
+#include "lwip/include/lwip/icmp.h"
 #include "lwip/include/lwip/ip_addr.h"
+#include "lwip/include/lwip/prot/icmp.h"
